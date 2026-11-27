@@ -1,10 +1,12 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Logomark } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
+import { DemoMotion, ease, ToastProvider } from "./kit";
 
 type Props = {
   slug: string;
@@ -17,7 +19,8 @@ type Props = {
 
 /**
  * Frame around every live demo: a slim build-sheet toolbar, a desktop / phone preview toggle
- * (on large screens) and a reset that clears the demo's saved state.
+ * (on large screens) and a reset that clears the demo's saved state. Every demo runs inside the
+ * motion kit (reduced motion, toasts) and the preview switch cross-fades between frames.
  */
 export const DemoShell = ({ slug, name, backHref, whatsappHref, copy, children }: Props) => {
   const [mode, setMode] = useState<"desktop" | "mobile">("desktop");
@@ -75,24 +78,50 @@ export const DemoShell = ({ slug, name, backHref, whatsappHref, copy, children }
         </div>
       </header>
 
-      {mode === "mobile" ? (
-        <div className="flex flex-1 items-start justify-center overflow-hidden bg-[#0d0c0b] px-4 py-8">
-          <div className="rounded-[3rem] bg-[#050505] p-3 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.8)] ring-1 ring-white/10">
-            {/* transform makes fixed-position UI inside the demo (drawers, sheets) stay inside the phone */}
-            <div
-              data-lenis-prevent
-              className="@container relative h-[min(780px,calc(100svh-9rem))] w-[390px] overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none] rounded-[2.4rem] bg-white [transform:translateZ(0)]"
-              style={{ "--demo-top": "0px" } as CSSProperties}
+      <AnimatePresence mode="wait" initial={false}>
+        {mode === "mobile" ? (
+          <motion.div
+            key="mobile"
+            className="flex flex-1 items-start justify-center overflow-hidden bg-[#0d0c0b] px-4 py-8"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <motion.div
+              className="rounded-[3rem] bg-[#050505] p-3 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.8)] ring-1 ring-white/10"
+              initial={{ y: 40, scale: 0.94 }}
+              animate={{ y: 0, scale: 1 }}
+              transition={{ duration: 0.6, ease }}
             >
-              {children}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <main className="@container relative flex-1 bg-white" style={{ "--demo-top": "3.5rem" } as CSSProperties}>
-          {children}
-        </main>
-      )}
+              {/* transform makes fixed-position UI inside the demo (drawers, sheets, toasts) stay inside the phone */}
+              <div
+                data-lenis-prevent
+                className="@container relative h-[min(780px,calc(100svh-9rem))] w-[390px] overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:none] rounded-[2.4rem] bg-white [transform:translateZ(0)]"
+                style={{ "--demo-top": "0px" } as CSSProperties}
+              >
+                <DemoMotion>
+                  <ToastProvider>{children}</ToastProvider>
+                </DemoMotion>
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : (
+          <motion.main
+            key="desktop"
+            className="@container relative flex-1 bg-white"
+            style={{ "--demo-top": "3.5rem" } as CSSProperties}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease }}
+          >
+            <DemoMotion>
+              <ToastProvider>{children}</ToastProvider>
+            </DemoMotion>
+          </motion.main>
+        )}
+      </AnimatePresence>
 
       <p className="label border-t border-line-light bg-ink px-4 py-3 text-center text-ash">{copy.note}</p>
     </div>
