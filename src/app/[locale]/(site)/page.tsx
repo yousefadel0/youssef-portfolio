@@ -27,16 +27,9 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       <JsonLd data={homeJsonLd(locale, t)} />
       <Hero locale={locale} t={t} />
       <Marquee items={t.marquee} className="bg-kiln text-ink" />
-      <Services locale={locale} t={t} />
       <Work locale={locale} t={t} />
-      <Process
-        label={t.process.label}
-        title={t.process.title}
-        intro={t.process.intro}
-        youGet={t.process.youGet}
-        steps={t.process.steps}
-        rtl={locale === "ar"}
-      />
+      <Services locale={locale} t={t} />
+      <Process label={t.process.label} title={t.process.title} intro={t.process.intro} youGet={t.process.youGet} steps={t.process.steps} />
       <About locale={locale} t={t} />
       <Faq locale={locale} t={t} />
       <FinalCta locale={locale} t={t} />

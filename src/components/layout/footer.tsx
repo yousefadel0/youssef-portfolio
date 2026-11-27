@@ -78,7 +78,7 @@ export const Footer = ({ locale, t }: { locale: Locale; t: Dictionary }) => {
       </div>
 
       <div className="shell" aria-hidden>
-        <Wordmark locale={locale} className="block w-full text-[clamp(4rem,17.5vw,20rem)] leading-[0.8] text-bone/95" />
+        <Wordmark locale={locale} className="block w-full pb-[0.22em] text-[clamp(3rem,12.5vw,15rem)] leading-[0.85] text-bone/95" />
       </div>
 
       <div className="shell flex flex-col gap-3 border-t border-line-light py-6 text-sm text-ash sm:flex-row sm:items-center sm:justify-between">

@@ -14,7 +14,7 @@ export const Services = ({ locale, t }: { locale: Locale; t: Dictionary }) => (
     <div className="shell">
       <div className="grid gap-10 md:grid-cols-12">
         <div className="md:col-span-7">
-          <SectionLabel index={1} className="text-ash">
+          <SectionLabel index={2} className="text-ash">
             {t.services.label}
           </SectionLabel>
           <SplitText
