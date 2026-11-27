@@ -150,14 +150,20 @@ type SheetProps = {
  */
 export const Sheet = ({ open, onClose, label, side = "bottom", rtl = false, className, style, children }: SheetProps) => {
   const panel = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
 
+  // Focus the sheet once, when it opens. Depending on `onClose` (a new function every render) would
+  // re-run this on each keystroke and pull focus out of the field being typed in, closing the phone keyboard.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
     window.addEventListener("keydown", onKey);
     panel.current?.focus();
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open]);
 
   const hidden = side === "bottom" ? { y: "100%" } : { x: rtl ? "-100%" : "100%" };
   return (
