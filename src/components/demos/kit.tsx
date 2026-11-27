@@ -104,7 +104,7 @@ const defaultFormat = (n: number) => Math.round(n).toLocaleString("en-US");
 /** A number that glides to its new value. Pass `from` to count up on first render. */
 export const AnimatedNumber = ({ value, from, format = defaultFormat, className }: { value: number; from?: number; format?: (n: number) => string; className?: string }) => {
   const reduce = useReducedMotion();
-  const mv = useSpring(from ?? value, { stiffness: 90, damping: 22 });
+  const mv = useSpring(from ?? value, { stiffness: 170, damping: 26, restDelta: 0.5 });
   const text = useTransform(mv, (v) => format(v));
   useEffect(() => {
     if (reduce) mv.jump(value);
@@ -245,11 +245,12 @@ export const useToast = () => useContext(ToastContext);
 /**
  * "Added to cart" moment: a dot (or label) flies in an arc from the tapped element to the target
  * (cart button, bag icon) and resolves when it lands, so the caller can bump the badge.
- * Drawn on <body> in page coordinates, so it works the same inside the phone preview.
+ * Drawn on <body> in page coordinates, so it works the same inside the phone preview. `from` can be a
+ * rect saved earlier, for when the tapped button disappears (a sheet closing) before the flight starts.
  */
-export const flyTo = (from: Element | null, to: Element | null, { color = "#141414", label = "" }: { color?: string; label?: string } = {}) => {
+export const flyTo = (from: Element | DOMRect | null, to: Element | null, { color = "#141414", label = "" }: { color?: string; label?: string } = {}) => {
   if (!from || !to || prefersReduced()) return Promise.resolve();
-  const a = from.getBoundingClientRect();
+  const a = from instanceof DOMRect ? from : from.getBoundingClientRect();
   const b = to.getBoundingClientRect();
   const size = 34;
   const ghost = document.createElement("div");
